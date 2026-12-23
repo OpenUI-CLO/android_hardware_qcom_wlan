@@ -1,0 +1,120 @@
+// OpenUI: Soong blueprint for Qualcomm qcwcn Wi-Fi HAL (libwifi-hal-qcom).
+
+soong_config_module_type {
+    name: "qcom_wifi_hal_cc_defaults",
+    module_type: "cc_defaults",
+    config_namespace: "wifi",
+    value_variables: [
+        "driver_state_ctrl_param",
+        "driver_state_on",
+    ],
+    properties: ["cflags"],
+}
+
+qcom_wifi_hal_cc_defaults {
+    name: "qcom_wifi_hal_state_cflags",
+    soong_config_variables: {
+        driver_state_ctrl_param: {
+            cflags: ["-DWIFI_DRIVER_STATE_CTRL_PARAM=%s"],
+        },
+        driver_state_on: {
+            cflags: ["-DWIFI_DRIVER_STATE_ON=%s"],
+        },
+    },
+}
+
+cc_library_headers {
+    name: "libwifi-hal-ctrl_headers",
+    vendor: true,
+    export_include_dirs: ["wifi_hal_ctrl"],
+}
+
+cc_library_shared {
+    name: "libwifi-hal-ctrl",
+    vendor: true,
+    srcs: ["wifi_hal_ctrl/wifi_hal_ctrl.c"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+    local_include_dirs: ["wifi_hal_ctrl"],
+    header_libs: ["libcutils_headers"],
+}
+
+cc_library_static {
+    name: "libwifi-hal-qcom-static",
+    vendor: true,
+    defaults: ["qcom_wifi_hal_state_cflags"],
+    cflags: [
+        "-DWCNSS_QTI_AOSP",
+        "-Wno-unused-parameter",
+        "-Wno-pointer-bool-conversion",
+        "-Wno-deprecated-declarations",
+        "-Wno-format",
+    ],
+    cppflags: [
+        "-Wno-conversion-null",
+    ],
+    srcs: [
+        "list.cpp",
+        "wifi_hal.cpp",
+        "common.cpp",
+        "cpp_bindings.cpp",
+        "llstats.cpp",
+        "gscan.cpp",
+        "gscan_event_handler.cpp",
+        "rtt.cpp",
+        "ifaceeventhandler.cpp",
+        "tdls.cpp",
+        "nan.cpp",
+        "nan_ind.cpp",
+        "nan_req.cpp",
+        "nan_rsp.cpp",
+        "wificonfig.cpp",
+        "wifilogger.cpp",
+        "wifilogger_diag.cpp",
+        "ring_buffer.cpp",
+        "rb_wrapper.cpp",
+        "rssi_monitor.cpp",
+        "roam.cpp",
+        "radio_mode.cpp",
+        "tcp_params_update.cpp",
+        "wifihal_vendor.cpp",
+    ],
+    local_include_dirs: ["."],
+    include_dirs: [
+        "external/libnl/include",
+        "external/wpa_supplicant_8/src/drivers",
+        "hardware/interfaces/wifi/legacy_headers/include/hardware_legacy",
+    ],
+    header_libs: [
+        "wifi_legacy_headers",
+        "libcutils_headers",
+        "libutils_headers",
+        "libwifi-hal-ctrl_headers",
+        "libcld80211_headers",
+    ],
+    shared_libs: [
+        "libnetutils",
+        "liblog",
+        "libcld80211",
+        "libnl",
+        "libwifi-hal-ctrl",
+    ],
+    sanitize: {
+        cfi: true,
+        integer_overflow: true,
+    },
+}
+
+cc_defaults {
+    name: "libwifi-hal-qcom",
+    whole_static_libs: ["libwifi-hal-qcom-static"],
+    shared_libs: [
+        "libnetutils",
+        "libcld80211",
+        "libwifi-hal-ctrl",
+        "libnl",
+    ],
+}

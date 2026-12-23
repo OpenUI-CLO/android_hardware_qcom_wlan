@@ -30,8 +30,6 @@
 #include <netlink/object-api.h>
 #include <netlink/netlink.h>
 #include <netlink/socket.h>
-#include <netlink-private/object-api.h>
-#include <netlink-private/types.h>
 
 #include "nl80211_copy.h"
 
@@ -1203,13 +1201,13 @@ static int send_nl_data(wifi_handle handle, wifihal_ctrl_req_t *ctrl_msg)
         retval = -1;
         goto nl_out;
     }
-    memcpy((char *)msg->nm_nlh, (char *)ctrl_msg->data, ctrl_msg->data_len);
+    memcpy((char *)nlmsg_hdr(msg), (char *)ctrl_msg->data, ctrl_msg->data_len);
 
    if(ctrl_msg->family_name == GENERIC_NL_FAMILY)
    {
      //! Before sending the received gennlmsg to kernel,
      //! better to have checks for allowed commands
-     retval = validate_genl_msg(msg->nm_nlh, ctrl_msg->family_name, ctrl_msg->cmd_id);
+     retval = validate_genl_msg(nlmsg_hdr(msg), ctrl_msg->family_name, ctrl_msg->cmd_id);
      if (retval < 0)
          goto nl_out;
 
@@ -1228,7 +1226,7 @@ static int send_nl_data(wifi_handle handle, wifihal_ctrl_req_t *ctrl_msg)
     {
       //! Before sending the received cld80211 msg to kernel,
       //! better to have checks for allowed commands
-      retval = validate_cld80211_msg(msg->nm_nlh, ctrl_msg->family_name, ctrl_msg->cmd_id);
+      retval = validate_cld80211_msg(nlmsg_hdr(msg), ctrl_msg->family_name, ctrl_msg->cmd_id);
       if (retval < 0)
          goto nl_out;
 

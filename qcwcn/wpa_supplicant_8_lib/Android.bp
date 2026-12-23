@@ -1,0 +1,39 @@
+// OpenUI: Soong blueprint for Qualcomm qcwcn wpa_supplicant/hostapd driver command library.
+
+cc_library_static {
+    name: "lib_driver_cmd_qcwcn",
+    vendor: true,
+    srcs: [
+        "driver_cmd_nl80211.c",
+        "driver_cmd_nl80211_extn.c",
+    ],
+    cflags: [
+        "-DCONFIG_DRIVER_NL80211",
+        "-DCONFIG_ANDROID_LOG",
+        "-DCONFIG_P2P",
+        "-DCONFIG_ANDROID_S",
+        "-Wall",
+        "-Wno-unused-parameter",
+        "-Wno-format",
+    ],
+    header_libs: [
+        "wpa_supplicant_headers",
+        "libcutils_headers",
+    ],
+    include_dirs: [
+        "external/libnl/include",
+        "external/wpa_supplicant_8/src",
+        "external/wpa_supplicant_8/src/common",
+        "external/wpa_supplicant_8/src/drivers",
+        "external/wpa_supplicant_8/src/l2_packet",
+        "external/wpa_supplicant_8/src/utils",
+        "external/wpa_supplicant_8/src/wps",
+        "external/wpa_supplicant_8/src/ap",
+        "external/wpa_supplicant_8/wpa_supplicant",
+    ],
+    shared_libs: [
+        "libcutils",
+        "libnl",
+        "liblog",
+    ],
+}
